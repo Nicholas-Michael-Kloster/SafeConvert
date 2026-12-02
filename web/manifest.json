@@ -2,6 +2,7 @@
   "name": "SafeConvert",
   "short_name": "SafeConvert",
   "description": "Unit converter with discreet personal safety tools",
+  "scope": "./",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAFAF8",
