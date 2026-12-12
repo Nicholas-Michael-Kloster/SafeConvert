@@ -2,6 +2,9 @@
 
 # SafeConvert
 
+<p align="center"><img src="https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey" alt="Profile views"></p>
+
+
 **A clean, zero-ad Unit Converter on the surface. A discreet personal safety companion, trauma-informed resource guide, SHA-256 proof vault, and Bluetooth LE Help Beacon underneath.**
 
 **Standalone App for Android (Google Pixel & Fold) · Apple (iPhone, Apple Fold & iPad) · Web Browser**
