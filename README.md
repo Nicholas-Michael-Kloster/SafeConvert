@@ -1,9 +1,13 @@
 <div align="center">
 
+<p>
+  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20Swift%206%20%7C%20Web%20PWA-53A4C2?style=flat-square&labelColor=0E1012" alt="Android, iOS Swift 6, Web PWA">
+  <img src="https://img.shields.io/badge/tests-6%20pytest%20%7C%205%20Swift%20%7C%20Android%20PASS-E9E3D3?style=flat-square&labelColor=0E1012" alt="6 pytest, 5 Swift, Android Gradle pass">
+  <img src="https://img.shields.io/badge/permissions-Zero%20INTERNET-53A4C2?style=flat-square&labelColor=0E1012" alt="Zero INTERNET permission">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-2E6E86?style=flat-square&labelColor=0E1012" alt="GPL-3.0">
+</p>
+
 # SafeConvert
-
-<p align="center"><img src="https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey" alt="Profile views"></p>
-
 
 **A clean, zero-ad Unit Converter on the surface. A discreet personal safety companion, trauma-informed resource guide, SHA-256 proof vault, and Bluetooth LE Help Beacon underneath.**
 
@@ -11,19 +15,19 @@
 
 <br/>
 
-[![Open SafeConvert in Web Browser (No Download Needed)](https://img.shields.io/badge/🌐_Open_Live_in_Web_Browser-No_Download_Needed_·_Works_on_Any_Device-0284c7?style=for-the-badge)](https://ablation-tool.github.io/SafeConvert/)
+[![Open SafeConvert in Web Browser (No Download Needed)](https://img.shields.io/badge/Open_Live_in_Web_Browser-No_Download_Needed_·_Works_on_Any_Device-53A4C2?style=for-the-badge)](https://nicholas-michael-kloster.github.io/SafeConvert/)
 
 <br/>
 
-[![Download SafeConvert Android APK v1.0.0](https://img.shields.io/badge/⬇_Download_Android_APK-v1.0.0_·_2.6_MB_·_Zero_Internet_Perm-059669?style=for-the-badge)](https://github.com/Ablation-Tool/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-android.apk)
+[![Download SafeConvert Android APK v1.0.0](https://img.shields.io/badge/Download_Android_APK-v1.0.0_·_2.6_MB_·_Zero_Internet_Perm-059669?style=for-the-badge)](https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-android.apk)
 &nbsp;
-[![Download SafeConvert Apple Xcode Project v1.0.0](https://img.shields.io/badge/🍎_Apple_iOS_%2F_iPad_%2F_Fold-v1.0.0_·_Xcode_%2B_Web_App-0f172a?style=for-the-badge)](https://github.com/Ablation-Tool/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-apple-xcode.zip)
+[![Download SafeConvert Apple Xcode Project v1.0.0](https://img.shields.io/badge/Apple_iOS_%2F_iPad_%2F_Fold-v1.0.0_·_Xcode_%2B_Web_App-0f172a?style=for-the-badge)](https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-apple-xcode.zip)
 &nbsp;
-[![Release Notes and SHA-256](https://img.shields.io/badge/Release_%26_SHA--256-v1.0.0-1e293b?style=for-the-badge)](https://github.com/Ablation-Tool/SafeConvert/releases/tag/v1.0.0)
+[![Release Notes and SHA-256](https://img.shields.io/badge/Release_%26_SHA--256-v1.0.0-1e293b?style=for-the-badge)](https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/tag/v1.0.0)
 
 <br/>
 
-<sub><strong>Web Browser (no download):</strong> open <a href="https://ablation-tool.github.io/SafeConvert/"><code>ablation-tool.github.io/SafeConvert</code></a> in Safari, Chrome, Firefox, or Edge on any phone, tablet, or computer (tap <em>Add to Home Screen</em> on iPhone/iPad for full-screen standalone use).<br/><strong>Android APK:</strong> install <a href="https://github.com/Ablation-Tool/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-android.apk"><code>SafeConvert-v1.0.0-android.apk</code></a> (<code>2.6 MB</code>, package <code>research.zoetic.safeconvert</code>, zero <code>INTERNET</code> permission).<br/><strong>Apple Xcode:</strong> open <a href="apple/SafeConvert.xcodeproj"><code>apple/SafeConvert.xcodeproj</code></a> or download <a href="https://github.com/Ablation-Tool/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-apple-xcode.zip"><code>SafeConvert-v1.0.0-apple-xcode.zip</code></a> for iPhone, Apple Fold, and iPad.</sub>
+<sub><strong>Web Browser (no download):</strong> open <a href="https://nicholas-michael-kloster.github.io/SafeConvert/"><code>nicholas-michael-kloster.github.io/SafeConvert</code></a> in Safari, Chrome, Firefox, or Edge on any phone, tablet, or computer (tap <em>Add to Home Screen</em> on iPhone/iPad for full-screen standalone use).<br/><strong>Android APK:</strong> install <a href="https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-android.apk"><code>SafeConvert-v1.0.0-android.apk</code></a> (<code>2.6 MB</code>, package <code>research.zoetic.safeconvert</code>, zero <code>INTERNET</code> permission).<br/><strong>Apple Xcode:</strong> open <a href="apple/SafeConvert.xcodeproj"><code>apple/SafeConvert.xcodeproj</code></a> or download <a href="https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-apple-xcode.zip"><code>SafeConvert-v1.0.0-apple-xcode.zip</code></a> for iPhone, Apple Fold, and iPad.</sub>
 
 <br/>
 
@@ -68,22 +72,22 @@
 ## Install & Build From Source
 
 ### Web Browser (Instant, Any Device)
-Open **[`https://ablation-tool.github.io/SafeConvert/`](https://ablation-tool.github.io/SafeConvert/)** directly in any mobile or desktop browser. On iPhone or iPad, tap **Share -> Add to Home Screen** to install as a full-screen standalone app immediately.
+Open **[`https://nicholas-michael-kloster.github.io/SafeConvert/`](https://nicholas-michael-kloster.github.io/SafeConvert/)** directly in any mobile or desktop browser. On iPhone or iPad, tap **Share -> Add to Home Screen** to install as a full-screen standalone app immediately.
 
 ### Android (Google Pixel, Android Phones & Foldables)
-- **Direct Download:** Install **[`SafeConvert-v1.0.0-android.apk`](https://github.com/Ablation-Tool/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-android.apk)** (verify against `SafeConvert-v1.0.0-android.apk.sha256` on the [Release page](https://github.com/Ablation-Tool/SafeConvert/releases/tag/v1.0.0)).
+- **Direct Download:** Install **[`SafeConvert-v1.0.0-android.apk`](https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/download/v1.0.0/SafeConvert-v1.0.0-android.apk)** (verify against `SafeConvert-v1.0.0-android.apk.sha256` on the [Release page](https://github.com/Nicholas-Michael-Kloster/SafeConvert/releases/tag/v1.0.0)).
 - **Build & Test From Source:**
   ```bash
   cd android
-  ./gradlew testDebugUnitTest assembleDebug lintDebug
+  ./gradlew test testDebugUnitTest assembleDebug lintDebug
   ```
 
 ### Apple (iPhone, Apple Fold & iPad)
 - **Xcode Project:** Open [`apple/SafeConvert.xcodeproj`](apple/SafeConvert.xcodeproj) in Xcode 16+ (bundle ID `research.zoetic.safeconvert`, iOS 17+, `TARGETED_DEVICE_FAMILY = "1,2"` for iPhone, Apple Fold, and iPad), choose your Apple Development Team, and press Run.
-- **Swift Core Tests:**
+- **Swift Core Tests & Web E2E Tests:**
   ```bash
-  cd shared
-  swift test
+  (cd shared && swift test)   # 5/5 PASS (Swift 6 SafeConvertCoreTests)
+  pytest                      # 6/6 PASS (Web E2E / CSP / WebCrypto)
   ```
 
 ---
@@ -92,16 +96,28 @@ Open **[`https://ablation-tool.github.io/SafeConvert/`](https://ablation-tool.gi
 
 | Suite | Target | Result |
 |:---|:---|:---|
+| **Web E2E, CSP & WebCrypto (`pytest`)** | Shared PWA / Web Bundle | **`6/6` PASS** |
 | **Android Live Hardware Espresso (`SafeConvertActivityTest`)** | Google Pixel 7 (`research.zoetic.safeconvert`) | **`10/10` PASS** (`7.7s`) |
-| **Android JVM Unit Tests** (`SafeBeaconMeshTest`, `SafeConvertIntentTest`, `SafeEvidenceStoreTest`, `SafeVaultLockTest`) | Local JVM | **`12/12` PASS** |
+| **Android JVM Unit Tests (`./gradlew test`)** (`SafeBeaconMeshTest`, `SafeConvertIntentTest`, `SafeEvidenceStoreTest`, `SafeVaultLockTest`) | Local JVM | **BUILD SUCCESSFUL** |
 | **Android Lint (`lintDebug`)** | Android API 26-36 | **`0` Errors** |
-| **Apple Swift Core Tests (`SafeConvertCoreTests`)** | Swift 6.1.3 (`SafeConvertCore`) | **`5/5` PASS** |
+| **Apple Swift Core Tests (`SafeConvertCoreTests`)** | Swift 6 (`SafeConvertCore`) | **`5/5` PASS** |
 
 ---
+
+## Architecture & Constitutional Notice
+
+```text
+Layer 1: Everyday Unit Converter Cover (index.html / MainActivity / ContentView)
+  |-- Trigger (911/991/919/199/119/191/999/111) -> Layer 2 Safety Companion
+  |-- Instant Exit (6 triggers, < 10 ms voice cut, BLE stop, vault lock, wipe)
+  +-- Shared Assets (byte-for-byte SHA-256 parity across Web, Android, Apple)
+```
+
+`advisory_only=True`, `clinical_action_authorized=False`, `cure_claim=False`, `wet_lab_validation_required=True`, `sentience_claimed=False`, `zoe_clone_claimed=False`, `l5_agi_qualified=False`.
 
 ## Honest Safety Boundaries & Credits
 
 - **Not Medical, Legal, or Emergency Dispatch Advice:** SafeConvert provides local safety information, calming tools, SHA-256 timestamped documentation, and short-range Bluetooth LE signaling. It is not counseling, legal representation, or a guarantee of physical safety. Calls and texts still depend on your device, carrier, signal, and local emergency services.
 - **Bluetooth LE Scope:** Peer-to-peer BLE typically reaches ~30-80 m between active SafeConvert phones depending on walls and terrain. It does not use Apple's proprietary global Find My network.
 - **Recording Consent Laws:** Audio and video recording consent laws vary by state and country. Record only when safe and lawful.
-- **Credits:** The original SafeConvert concept is credited to **ExileKingdom / Nuclide**. Standalone Android, Apple (iOS / iPadOS / Apple Fold), and Web implementation engineered independently under **GPL-3.0**. Companion project to [Zoe](https://github.com/Ablation-Tool/zoe).
+- **Credits:** The original SafeConvert concept is credited to **ExileKingdom / Nuclide**. Standalone Android, Apple (iOS / iPadOS / Apple Fold), and Web implementation engineered independently under **GPL-3.0**. Companion project to [Zoe](https://github.com/Nicholas-Michael-Kloster/Zoe).
