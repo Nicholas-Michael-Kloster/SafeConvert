@@ -1,10 +1,7 @@
 <div align="center">
 
 <p>
-  <img src="https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20Swift%206%20%7C%20Web%20PWA-53A4C2?style=flat-square&labelColor=0E1012" alt="Android, iOS Swift 6, Web PWA">
-  <img src="https://img.shields.io/badge/tests-6%20pytest%20%7C%205%20Swift%20%7C%20Android%20PASS-E9E3D3?style=flat-square&labelColor=0E1012" alt="6 pytest, 5 Swift, Android Gradle pass">
-  <img src="https://img.shields.io/badge/permissions-Zero%20INTERNET-53A4C2?style=flat-square&labelColor=0E1012" alt="Zero INTERNET permission">
-  <img src="https://img.shields.io/badge/license-GPL--3.0-2E6E86?style=flat-square&labelColor=0E1012" alt="GPL-3.0">
+  <img src="https://komarev.com/ghpvc/?username=Ablation-Tool&color=grey" alt="Profile views">
 </p>
 
 # SafeConvert
