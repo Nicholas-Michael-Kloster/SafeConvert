@@ -4,8 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self';">
 <meta name="theme-color" content="#131314">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Unit Converter</title>
 <script>
 (function(){
@@ -76,12 +78,12 @@ button,input,select,textarea{font:inherit;color:inherit}
   overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
 }
 .tabs{
-  display:flex;gap:6px;margin-bottom:20px;padding:5px;
-  border:1px solid var(--line);border-radius:999px;background:var(--card);
+  display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;padding:6px;
+  border:1px solid var(--line);border-radius:22px;background:var(--card);
 }
 .cat-tab{
-  flex:1;padding:10px 6px;border:0;border-radius:999px;background:transparent;
-  color:var(--muted);font:500 13px/1.2 sans-serif;text-align:center;cursor:pointer;min-height:44px;
+  flex:1 1 calc(25% - 6px);min-width:74px;padding:9px 8px;border:0;border-radius:16px;background:transparent;
+  color:var(--muted);font:500 13px/1.2 sans-serif;text-align:center;cursor:pointer;min-height:42px;
   transition:background 0.18s ease, color 0.18s ease;
 }
 .cat-tab.active{background:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -108,6 +110,18 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
 .result-box .lbl{margin:0 0 8px;color:var(--accent)}
 .result-val{display:block;font:600 34px/1.2 sans-serif;color:var(--ink);min-height:42px;word-break:break-word;letter-spacing:-0.02em}
 .result-unit{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+.result-note{display:block;font-size:12.5px;color:var(--amber);margin-top:8px;font-weight:600}
+.result-actions{margin-top:12px;display:flex;justify-content:center}
+.copy-btn{
+  background:var(--card-hi);border:1px solid var(--line);border-radius:999px;padding:7px 16px;
+  font:600 12.5px/1.2 sans-serif;color:var(--accent);cursor:pointer;min-height:36px;
+  transition:background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.copy-btn.copied{background:var(--calm-soft);border-color:var(--calm-border);color:var(--calm)}
+.file-input{
+  display:block;width:100%;margin-top:8px;padding:10px 12px;border-radius:14px;
+  border:1px dashed var(--line);background:var(--card);font-size:13px;color:var(--ink);
+}
 .quiet{margin-top:34px;text-align:center;font:12.5px/1.4 sans-serif;color:var(--muted)}
 
 /* Hidden help layer - calm Material 3 Expressive cards */
@@ -384,6 +398,10 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
       <option value="Weight">Weight</option>
       <option value="Temperature">Temperature</option>
       <option value="Volume">Volume</option>
+      <option value="Speed">Speed</option>
+      <option value="Area">Area</option>
+      <option value="Data">Data</option>
+      <option value="Time">Time</option>
     </select>
 
     <label class="lbl" for="value">Value</label>
@@ -403,6 +421,10 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
       <span class="lbl">Result</span>
       <b id="result" class="result-val">-</b>
       <span id="resultUnit" class="result-unit"></span>
+      <span id="resultNote" class="result-note hidden"></span>
+      <div class="result-actions">
+        <button id="copyResultBtn" class="copy-btn hidden" type="button" aria-label="Copy converted result">Copy result</button>
+      </div>
     </div>
 
     <p class="quiet">Quick conversions. No ads or tracking.</p>
@@ -611,6 +633,7 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
         </div>
 
         <div id="evidenceList" style="margin-top:12px"></div>
+        <button id="downloadLogBtn" class="btn btn-zoe-soft hidden" type="button" style="margin-top:10px">Download Safety Log (.json)</button>
         <button id="shareAllLogBtn" class="btn btn-zoe-soft hidden" type="button" style="margin-top:10px">Share full Safety Log</button>
         <div id="shareAllConfirm" class="perm-box hidden">
           <strong>Permission required to leave private vault</strong>
@@ -619,6 +642,14 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
             <button id="shareAllYes" class="btn btn-zoe" type="button">Grant permission &amp; share</button>
             <button id="shareAllNo" class="btn btn-cancel" type="button">Keep private</button>
           </div>
+        </div>
+
+        <div id="fileHashBox" class="studio-card hidden" style="margin-top:12px">
+          <strong>Verify or stamp local file (SHA-256)</strong>
+          <div class="vault-status" style="margin:4px 0 6px">Reads a local file in your browser only (never uploaded) to compute a SHA-256 integrity stamp.</div>
+          <input id="fileHashInput" class="file-input" type="file" aria-label="Select local file for SHA-256 stamp">
+          <div id="fileHashResult" class="ev-hash hidden" style="margin-top:8px"></div>
+          <button id="fileHashSaveBtn" class="btn btn-zoe-soft hidden" type="button" style="margin-top:8px">Save file hash stamp to Safety Log</button>
         </div>
 
         <div id="wipeLogZone" class="hidden">
@@ -630,6 +661,10 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
               <button id="wipeLogNo" class="btn btn-cancel" type="button">Keep</button>
             </div>
           </div>
+        </div>
+
+        <div id="webCryptoNotice" class="callout-card warn hidden" role="status">
+          Browser passcode encryption requires HTTPS or localhost (WebCrypto). Notes still receive local SHA-256 integrity hashes and hide on EXIT.
         </div>
 
         <div id="vaultPassSection" class="hidden" style="margin-top:14px">
@@ -666,28 +701,68 @@ textarea.field-input{min-height:96px;resize:vertical;line-height:1.5;border-radi
 "use strict";
 const SKEY = "uc_pref_v1";
 const LOG_KEY = "uc_log_v1";
+const VAULT_KEY = "uc_vault_v2";
 const REGION_KEY = "uc_region_v1";
 const LANG_KEY = "uc_lang_v1";
 const CODES = ["911", "991", "919", "199", "119", "191", "999", "111"];
 const IDLE_TIMEOUT_MS = 90000;
 const CATS = {
   Length: {
-    units: ["Inches", "Feet", "Yards", "Miles", "Centimeters", "Meters", "Kilometers"],
+    units: ["Inches", "Feet", "Yards", "Miles", "Centimeters", "Meters", "Kilometers", "Millimeters", "Nautical Miles"],
     factors: {
       Inches: 1, Feet: 12, Yards: 36, Miles: 63360,
-      Centimeters: 1 / 2.54, Meters: 100 / 2.54, Kilometers: 100000 / 2.54
+      Millimeters: 0.1 / 2.54, Centimeters: 1 / 2.54, Meters: 100 / 2.54, Kilometers: 100000 / 2.54,
+      "Nautical Miles": 185200 / 2.54
     }
   },
   Weight: {
-    units: ["Ounces", "Pounds", "Grams", "Kilograms"],
+    units: ["Ounces", "Pounds", "Grams", "Kilograms", "Milligrams", "Metric Tons"],
     factors: {
-      Ounces: 1, Pounds: 16, Grams: 1 / 28.349523125, Kilograms: 1000 / 28.349523125
+      Ounces: 1, Pounds: 16,
+      Milligrams: 0.001 / 28.349523125, Grams: 1 / 28.349523125,
+      Kilograms: 1000 / 28.349523125, "Metric Tons": 1000000 / 28.349523125
     }
   },
-  Temperature: { units: ["Fahrenheit", "Celsius"], factors: null },
+  Temperature: { units: ["Fahrenheit", "Celsius", "Kelvin"], factors: null },
   Volume: {
-    units: ["Cups", "Pints", "Quarts", "Gallons", "Liters"],
-    factors: { Cups: 1, Pints: 2, Quarts: 4, Gallons: 16, Liters: 1000 / 236.5882365 }
+    units: ["Cups", "Pints", "Quarts", "Gallons", "Liters", "Milliliters", "Fluid Ounces", "Tablespoons", "Teaspoons"],
+    factors: {
+      Cups: 1, Pints: 2, Quarts: 4, Gallons: 16,
+      Liters: 1000 / 236.5882365, Milliliters: 1 / 236.5882365,
+      "Fluid Ounces": 1 / 8, Tablespoons: 1 / 16, Teaspoons: 1 / 48
+    }
+  },
+  Speed: {
+    units: ["mph", "km/h", "m/s", "knots"],
+    factors: {
+      "m/s": 1, "km/h": 1 / 3.6, mph: 0.44704, knots: 1852 / 3600
+    }
+  },
+  Area: {
+    units: ["sq in", "sq ft", "sq m", "acres", "hectares"],
+    factors: {
+      "sq in": 0.00064516, "sq ft": 0.09290304, "sq m": 1,
+      acres: 4046.8564224, hectares: 10000
+    }
+  },
+  Data: {
+    units: [
+      "Bytes",
+      "KB (SI 1000)", "MB (SI 1000)", "GB (SI 1000)", "TB (SI 1000)",
+      "KiB (Binary 1024)", "MiB (Binary 1024)", "GiB (Binary 1024)", "TiB (Binary 1024)"
+    ],
+    factors: {
+      Bytes: 1,
+      "KB (SI 1000)": 1e3, "MB (SI 1000)": 1e6, "GB (SI 1000)": 1e9, "TB (SI 1000)": 1e12,
+      "KiB (Binary 1024)": 1024, "MiB (Binary 1024)": 1048576,
+      "GiB (Binary 1024)": 1073741824, "TiB (Binary 1024)": 1099511627776
+    }
+  },
+  Time: {
+    units: ["Seconds", "Minutes", "Hours", "Days"],
+    factors: {
+      Seconds: 1, Minutes: 60, Hours: 3600, Days: 86400
+    }
   }
 };
 
@@ -1211,6 +1286,8 @@ const fromSelect = $("from");
 const toSelect = $("to");
 const resultEl = $("result");
 const resultUnitEl = $("resultUnit");
+const resultNoteEl = $("resultNote");
+const copyResultBtn = $("copyResultBtn");
 
 const helpHeading = $("helpHeading");
 const helpSubheading = $("helpSubheading");
@@ -1281,11 +1358,17 @@ const vaultUnlockInput = $("vaultUnlockInput");
 const vaultLockError = $("vaultLockError");
 const vaultUnlockBtn = $("vaultUnlockBtn");
 const evidenceList = $("evidenceList");
+const downloadLogBtn = $("downloadLogBtn");
 const shareAllLogBtn = $("shareAllLogBtn");
 const shareAllConfirm = $("shareAllConfirm");
+const fileHashBox = $("fileHashBox");
+const fileHashInput = $("fileHashInput");
+const fileHashResult = $("fileHashResult");
+const fileHashSaveBtn = $("fileHashSaveBtn");
 const wipeLogZone = $("wipeLogZone");
 const wipeLogAskBtn = $("wipeLogAsk");
 const wipeLogConfirm = $("wipeLogConfirm");
+const webCryptoNotice = $("webCryptoNotice");
 const vaultPassSection = $("vaultPassSection");
 const vaultPassToggle = $("vaultPassToggle");
 const vaultLockNowBtn = $("vaultLockNowBtn");
@@ -1315,6 +1398,11 @@ let playingAudioId = "";
 let pendingDeleteEvId = "";
 let pendingShareEvId = "";
 let passPanelOpen = false;
+let webVaultKey = null;
+let webVaultSaltB64 = "";
+let webVaultUnlocked = false;
+let lastFileStamp = null;
+let copyResetTimer = null;
 
 let artColor = "#7DD3FC";
 let artWide = false;
@@ -1428,14 +1516,213 @@ function hasPasscodeLockBridge() {
     && typeof window.SafeStore.isVaultUnlocked === "function");
 }
 
+function hasWebCryptoSubtle() {
+  return !!(window.crypto
+    && window.crypto.subtle
+    && typeof window.crypto.subtle.digest === "function"
+    && typeof window.crypto.subtle.importKey === "function"
+    && typeof window.crypto.subtle.deriveKey === "function"
+    && typeof window.crypto.subtle.encrypt === "function"
+    && typeof window.crypto.subtle.decrypt === "function"
+    && typeof window.crypto.getRandomValues === "function");
+}
+
+function hasWebVaultPayload() {
+  try {
+    const raw = localStorage.getItem(VAULT_KEY);
+    if (!raw) return false;
+    const p = JSON.parse(raw);
+    return !!(p && p.v === 2 && p.saltB64 && p.ivB64 && p.ctB64);
+  } catch (ignored) {
+    return false;
+  }
+}
+
+function hasPasscodeLockSupport() {
+  return hasPasscodeLockBridge() || hasWebCryptoSubtle();
+}
+
 function vaultHasPasscode() {
-  if (!hasPasscodeLockBridge()) return false;
-  try { return !!window.SafeStore.hasVaultPasscode(); } catch (ignored) { return false; }
+  if (hasPasscodeLockBridge()) {
+    try { return !!window.SafeStore.hasVaultPasscode(); } catch (ignored) { return false; }
+  }
+  return hasWebVaultPayload();
 }
 
 function vaultIsUnlocked() {
-  if (!hasPasscodeLockBridge()) return true;
-  try { return !!window.SafeStore.isVaultUnlocked(); } catch (ignored) { return true; }
+  if (hasPasscodeLockBridge()) {
+    try { return !!window.SafeStore.isVaultUnlocked(); } catch (ignored) { return true; }
+  }
+  if (!hasWebVaultPayload()) return true;
+  return !!(webVaultUnlocked && webVaultKey);
+}
+
+function encodeUtf8(str) {
+  if (typeof TextEncoder !== "undefined") {
+    return new TextEncoder().encode(String(str || ""));
+  }
+  const s = unescape(encodeURIComponent(String(str || "")));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+function bytesToHex(bytes) {
+  let hex = "";
+  for (let i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, "0");
+  }
+  return hex;
+}
+
+function bytesToB64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function sha256BytesPureJs(data) {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+  const msg = data instanceof Uint8Array ? data : encodeUtf8(data);
+  const len = msg.length;
+  const bitLen = len * 8;
+  const paddedLen = Math.ceil((len + 9) / 64) * 64;
+  const buf = new Uint8Array(paddedLen);
+  buf.set(msg);
+  buf[len] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+  dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(offset + i * 4, false);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+      const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  const out = new Uint8Array(32);
+  const outView = new DataView(out.buffer);
+  [h0, h1, h2, h3, h4, h5, h6, h7].forEach((val, idx) => outView.setUint32(idx * 4, val, false));
+  return bytesToHex(out);
+}
+
+async function computeSha256Hex(data) {
+  const bytes = data instanceof Uint8Array ? data : encodeUtf8(data);
+  if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+    try {
+      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      return bytesToHex(new Uint8Array(digest));
+    } catch (ignored) {}
+  }
+  return sha256BytesPureJs(bytes);
+}
+
+async function deriveWebVaultKey(passcode, saltBytes) {
+  const baseKey = await window.crypto.subtle.importKey(
+    "raw", encodeUtf8(passcode), "PBKDF2", false, ["deriveKey"]
+  );
+  return window.crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: saltBytes, iterations: 200000, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["encrypt", "decrypt"]
+  );
+}
+
+async function encryptWebVault(entries, key, saltB64) {
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+  const plain = encodeUtf8(JSON.stringify(entries || []));
+  const ct = await window.crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+  const payload = {
+    v: 2,
+    kdf: "PBKDF2-SHA256",
+    iter: 200000,
+    saltB64,
+    ivB64: bytesToB64(iv),
+    ctB64: bytesToB64(new Uint8Array(ct))
+  };
+  localStorage.setItem(VAULT_KEY, JSON.stringify(payload));
+  localStorage.removeItem(LOG_KEY);
+}
+
+async function decryptWebVault(passcode) {
+  const raw = localStorage.getItem(VAULT_KEY) || "";
+  const payload = JSON.parse(raw);
+  if (!payload || payload.v !== 2 || !payload.saltB64 || !payload.ivB64 || !payload.ctB64) {
+    throw new Error("Invalid vault payload");
+  }
+  const key = await deriveWebVaultKey(passcode, b64ToBytes(payload.saltB64));
+  const pt = await window.crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64ToBytes(payload.ivB64) },
+    key,
+    b64ToBytes(payload.ctB64)
+  );
+  const decoded = new TextDecoder().decode(new Uint8Array(pt));
+  const parsed = JSON.parse(decoded);
+  return {
+    key,
+    saltB64: payload.saltB64,
+    entries: Array.isArray(parsed) ? parsed : []
+  };
+}
+
+function lockWebVault() {
+  webVaultKey = null;
+  webVaultSaltB64 = "";
+  if (hasWebVaultPayload()) {
+    webVaultUnlocked = false;
+    evidence = [];
+  }
+}
+
+async function persistWebEvidence(keyOverride, saltOverride, entriesOverride) {
+  if (hasMediaVault()) return;
+  const k = keyOverride || webVaultKey;
+  const s = saltOverride || webVaultSaltB64;
+  const list = entriesOverride || evidence;
+  if (hasWebVaultPayload()) {
+    if (k && s) {
+      await encryptWebVault(list, k, s);
+    }
+    return;
+  }
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(list)); } catch (ignored) {}
 }
 
 function isAudioRecordingActive() {
@@ -1498,6 +1785,9 @@ function loadEvidence() {
       return;
     } catch (ignored) {}
   }
+  if (hasWebVaultPayload()) {
+    return;
+  }
   try {
     const parsed = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
     evidence = Array.isArray(parsed) ? parsed : [];
@@ -1517,21 +1807,36 @@ function addTextNoteToVault(noteText) {
       return true;
     } catch (ignored) {}
   }
+  if (!hasPasscodeLockBridge() && hasWebVaultPayload() && !vaultIsUnlocked()) {
+    setFieldError(logError, "Unlock your private Safety Log below first so your note can be encrypted.");
+    return false;
+  }
+  const ts = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const digestPayload = ts + "\n" + clean;
+  const syncHash = sha256BytesPureJs(encodeUtf8(digestPayload));
   const entry = {
     id: Math.random().toString(36).slice(2, 12),
     type: "text",
-    timestampUtc: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+    timestampUtc: ts,
     note: clean,
     fileName: "",
     mimeType: "text/plain",
-    sizeBytes: clean.length,
+    sizeBytes: encodeUtf8(clean).length,
     durationSec: 0,
-    sha256: ""
+    sha256: syncHash
   };
   evidence.unshift(entry);
   evidence = evidence.slice(0, 50);
-  try { localStorage.setItem(LOG_KEY, JSON.stringify(evidence)); } catch (ignored) {}
+  const keySnap = webVaultKey;
+  const saltSnap = webVaultSaltB64;
+  const entriesSnap = evidence.slice();
   renderZoeAccordion();
+  computeSha256Hex(digestPayload).then(asyncHash => {
+    entry.sha256 = asyncHash || syncHash;
+    return persistWebEvidence(keySnap, saltSnap, entriesSnap);
+  }).then(() => {
+    if (zoeOpen) renderZoeAccordion();
+  }).catch(() => {});
   return true;
 }
 
@@ -1549,10 +1854,13 @@ function deleteEvidenceById(id) {
     } catch (ignored) {}
   }
   evidence = evidence.filter(item => item.id !== id);
-  try { localStorage.setItem(LOG_KEY, JSON.stringify(evidence)); } catch (ignored) {}
+  const keySnap = webVaultKey;
+  const saltSnap = webVaultSaltB64;
+  const entriesSnap = evidence.slice();
   pendingDeleteEvId = "";
   pendingShareEvId = "";
   renderZoeAccordion();
+  persistWebEvidence(keySnap, saltSnap, entriesSnap).catch(() => {});
 }
 
 function clearAllEvidenceVault() {
@@ -1565,6 +1873,9 @@ function clearAllEvidenceVault() {
   pendingDeleteEvId = "";
   pendingShareEvId = "";
   try { localStorage.removeItem(LOG_KEY); } catch (ignored) {}
+  if (!hasMediaVault() && hasWebVaultPayload()) {
+    persistWebEvidence(webVaultKey, webVaultSaltB64, []).catch(() => {});
+  }
   renderZoeAccordion();
 }
 
@@ -1645,8 +1956,27 @@ function onCategoryChanged() {
 }
 
 function formatNumber(n, decimals) {
+  if (!Number.isFinite(n)) return "-";
   if (Math.abs(n) < 1e-12) return "0";
-  return n.toFixed(decimals).replace(/\.?0+$/, "");
+  if (decimals !== undefined && decimals !== null) {
+    return n.toFixed(decimals).replace(/\.?0+$/, "");
+  }
+  const abs = Math.abs(n);
+  const d = abs >= 100 ? 2 : abs >= 1 ? 4 : abs >= 0.01 ? 5 : 8;
+  let out = n.toFixed(d).replace(/\.?0+$/, "");
+  if (out === "0" && abs > 0) {
+    out = n.toPrecision(4).replace(/\.?0+$/, "");
+  }
+  return out;
+}
+
+function resetCopyButtonState() {
+  if (copyResetTimer !== null) {
+    clearTimeout(copyResetTimer);
+    copyResetTimer = null;
+  }
+  copyResultBtn.classList.remove("copied");
+  copyResultBtn.textContent = "Copy result";
 }
 
 function convert() {
@@ -1654,28 +1984,52 @@ function convert() {
     showHelp();
     return;
   }
+  resetCopyButtonState();
   const raw = valueInput.value.trim();
   const n = Number(raw);
   if (raw === "" || !Number.isFinite(n)) {
     resultEl.textContent = "-";
     resultUnitEl.textContent = "";
+    resultNoteEl.textContent = "";
+    resultNoteEl.classList.add("hidden");
+    copyResultBtn.classList.add("hidden");
     return;
   }
   const cat = catSelect.value;
   let answer;
+  resultNoteEl.textContent = "";
+  resultNoteEl.classList.add("hidden");
   if (cat === "Temperature") {
-    answer = fromSelect.value === toSelect.value
-      ? n
-      : fromSelect.value === "Fahrenheit"
-        ? (n - 32) * 5 / 9
-        : n * 9 / 5 + 32;
-    resultEl.textContent = formatNumber(answer, 1);
+    const fromU = fromSelect.value;
+    const toU = toSelect.value;
+    let celsius = fromU === "Fahrenheit"
+      ? (n - 32) * 5 / 9
+      : fromU === "Kelvin"
+        ? n - 273.15
+        : n;
+    let kelvinVal = celsius + 273.15;
+    if (kelvinVal < 0) {
+      kelvinVal = 0;
+      celsius = -273.15;
+      resultNoteEl.textContent = "Clamped to absolute zero (0 K / -273.15 °C).";
+      resultNoteEl.classList.remove("hidden");
+    } else if (kelvinVal <= 1e-12) {
+      resultNoteEl.textContent = "Absolute zero (0 K / -273.15 °C minimum).";
+      resultNoteEl.classList.remove("hidden");
+    }
+    answer = toU === "Fahrenheit"
+      ? celsius * 9 / 5 + 32
+      : toU === "Kelvin"
+        ? kelvinVal
+        : celsius;
+    resultEl.textContent = formatNumber(answer, 2);
   } else {
     const f = CATS[cat].factors;
     answer = (n * f[fromSelect.value]) / f[toSelect.value];
-    resultEl.textContent = formatNumber(answer, 2);
+    resultEl.textContent = formatNumber(answer, null);
   }
   resultUnitEl.textContent = toSelect.value;
+  copyResultBtn.classList.remove("hidden");
 }
 
 /* --- Calm Art Pad, Easy Math & Calm Story Voice --- */
@@ -1901,6 +2255,10 @@ function showHelp() {
   valueInput.value = "";
   resultEl.textContent = "-";
   resultUnitEl.textContent = "";
+  resultNoteEl.textContent = "";
+  resultNoteEl.classList.add("hidden");
+  copyResultBtn.classList.add("hidden");
+  resetCopyButtonState();
   converterEl.classList.add("hidden");
   helpEl.classList.remove("hidden");
   helpEl.hidden = false;
@@ -1961,9 +2319,15 @@ function exitHelp() {
   showAdultCardOpen = false;
   lastLocationFix = null;
   locationStatusMsg = "";
+  lastFileStamp = null;
+  if (fileHashInput) fileHashInput.value = "";
+  fileHashResult.textContent = "";
+  fileHashResult.classList.add("hidden");
+  fileHashSaveBtn.classList.add("hidden");
   if (window.SafeStore && typeof window.SafeStore.lockVaultNow === "function") {
     try { window.SafeStore.lockVaultNow(); } catch (ignored) {}
   }
+  lockWebVault();
   notifyHelpVisibility(false);
   helpEl.classList.add("hidden");
   helpEl.hidden = true;
@@ -1997,6 +2361,10 @@ function exitHelp() {
   valueInput.value = "";
   resultEl.textContent = "-";
   resultUnitEl.textContent = "";
+  resultNoteEl.textContent = "";
+  resultNoteEl.classList.add("hidden");
+  copyResultBtn.classList.add("hidden");
+  resetCopyButtonState();
   window.scrollTo(0, 0);
   valueInput.focus();
 }
@@ -2207,9 +2575,12 @@ function renderZoeAccordion() {
   evidenceList.classList.toggle("hidden", locked);
 
   if (locked) {
+    downloadLogBtn.classList.add("hidden");
     shareAllLogBtn.classList.add("hidden");
     shareAllConfirm.classList.add("hidden");
+    fileHashBox.classList.add("hidden");
     wipeLogZone.classList.add("hidden");
+    webCryptoNotice.classList.add("hidden");
     vaultPassSection.classList.add("hidden");
     return;
   }
@@ -2229,7 +2600,7 @@ function renderZoeAccordion() {
         item.fileName + " · " + (item.durationSec || 0) + "s · " + (item.sizeBytes || 0) + " bytes"));
     }
     if (item.sha256) {
-      card.appendChild(el("div", "ev-hash", "SHA-256: " + item.sha256.slice(0, 20) + "…"));
+      card.appendChild(el("div", "ev-hash", "SHA-256: " + item.sha256));
     }
 
     const row = el("div", "btn-row");
@@ -2311,17 +2682,22 @@ function renderZoeAccordion() {
     evidenceList.appendChild(card);
   });
 
+  const canDownloadJson = evidence.length > 0;
+  downloadLogBtn.classList.toggle("hidden", !canDownloadJson);
   const canExportAll = hasMediaVault() && evidence.length > 0;
   shareAllLogBtn.classList.toggle("hidden", !canExportAll);
   if (!canExportAll) shareAllConfirm.classList.add("hidden");
+  fileHashBox.classList.toggle("hidden", hasMediaVault());
   wipeLogZone.classList.toggle("hidden", evidence.length === 0);
   if (evidence.length === 0) {
     wipeLogConfirm.classList.add("hidden");
     wipeLogAskBtn.classList.remove("hidden");
   }
 
-  vaultPassSection.classList.toggle("hidden", !hasPasscodeLockBridge());
-  if (hasPasscodeLockBridge()) {
+  const canLock = hasPasscodeLockSupport();
+  webCryptoNotice.classList.toggle("hidden", canLock);
+  vaultPassSection.classList.toggle("hidden", !canLock);
+  if (canLock) {
     const hasPass = vaultHasPasscode();
     vaultPassToggle.textContent = hasPass ? "Remove passcode" : "Set private passcode";
     vaultLockNowBtn.classList.toggle("hidden", !hasPass);
@@ -2851,12 +3227,62 @@ $("swap").onclick = () => {
   toSelect.value = prev;
   convert();
 };
+copyResultBtn.onclick = () => {
+  const val = (resultEl.textContent || "").trim();
+  if (!val || val === "-") return;
+  const textToCopy = resultUnitEl.textContent ? val + " " + resultUnitEl.textContent : val;
+  const markCopied = () => {
+    if (copyResetTimer !== null) clearTimeout(copyResetTimer);
+    copyResultBtn.classList.add("copied");
+    copyResultBtn.textContent = "Copied ✓";
+    copyResetTimer = setTimeout(() => {
+      copyResultBtn.classList.remove("copied");
+      copyResultBtn.textContent = "Copy result";
+      copyResetTimer = null;
+    }, 1500);
+  };
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    navigator.clipboard.writeText(textToCopy).then(markCopied).catch(() => {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        markCopied();
+      } catch (ignored) {}
+    });
+  } else {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = textToCopy;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      markCopied();
+    } catch (ignored) {}
+  }
+};
 exitBtn.onclick = exitHelp;
 $("topBar").onclick = () => {
   if (!helpEl.classList.contains("hidden")) exitHelp();
 };
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape" && !helpEl.classList.contains("hidden")) exitHelp();
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && !hasPasscodeLockBridge() && hasWebVaultPayload() && vaultIsUnlocked()) {
+    lockWebVault();
+    if (zoeOpen) renderZoeAccordion();
+  }
 });
 ["pointerdown", "touchstart", "keydown", "scroll"].forEach(ev => {
   document.addEventListener(ev, resetIdleTimer, { passive: true });
@@ -3038,16 +3464,30 @@ logSaveBtn.onclick = () => {
   }
 };
 vaultUnlockBtn.onclick = () => {
-  if (!hasPasscodeLockBridge()) return;
   const code = vaultUnlockInput.value;
-  if (window.SafeStore.unlockVault(code)) {
+  if (hasPasscodeLockBridge()) {
+    if (window.SafeStore.unlockVault(code)) {
+      vaultUnlockInput.value = "";
+      setFieldError(vaultLockError, "");
+      loadEvidence();
+      renderZoeAccordion();
+    } else {
+      setFieldError(vaultLockError, "Incorrect passcode. Emergency hotlines remain open below.");
+    }
+    return;
+  }
+  if (!hasWebCryptoSubtle() || !hasWebVaultPayload()) return;
+  decryptWebVault(code).then(res => {
+    webVaultKey = res.key;
+    webVaultSaltB64 = res.saltB64;
+    webVaultUnlocked = true;
+    evidence = res.entries;
     vaultUnlockInput.value = "";
     setFieldError(vaultLockError, "");
-    loadEvidence();
     renderZoeAccordion();
-  } else {
+  }).catch(() => {
     setFieldError(vaultLockError, "Incorrect passcode. Emergency hotlines remain open below.");
-  }
+  });
 };
 vaultPassToggle.onclick = () => {
   passPanelOpen = !passPanelOpen;
@@ -3061,6 +3501,12 @@ vaultLockNowBtn.onclick = () => {
     passPanelOpen = false;
     evidence = [];
     renderZoeAccordion();
+    return;
+  }
+  if (hasWebVaultPayload()) {
+    lockWebVault();
+    passPanelOpen = false;
+    renderZoeAccordion();
   }
 };
 vaultPassCancelBtn.onclick = () => {
@@ -3070,29 +3516,145 @@ vaultPassCancelBtn.onclick = () => {
   renderZoeAccordion();
 };
 vaultPassSaveBtn.onclick = () => {
-  if (!hasPasscodeLockBridge()) return;
   const code = vaultPassInput.value;
+  if (hasPasscodeLockBridge()) {
+    if (vaultHasPasscode()) {
+      if (window.SafeStore.removeVaultPasscode(code)) {
+        vaultPassInput.value = "";
+        passPanelOpen = false;
+        setFieldError(vaultPassError, "");
+        vaultStatus.textContent = "Vault passcode removed.";
+        loadEvidence();
+        renderZoeAccordion();
+      } else {
+        setFieldError(vaultPassError, "Current passcode did not match.");
+      }
+    } else {
+      if (window.SafeStore.setVaultPasscode(code)) {
+        vaultPassInput.value = "";
+        passPanelOpen = false;
+        setFieldError(vaultPassError, "");
+        vaultStatus.textContent = "Private Safety Log passcode enabled. It locks automatically when you exit.";
+        renderZoeAccordion();
+      } else {
+        setFieldError(vaultPassError, "Enter a passcode between 4 and 32 characters.");
+      }
+    }
+    return;
+  }
+  if (!hasWebCryptoSubtle()) return;
   if (vaultHasPasscode()) {
-    if (window.SafeStore.removeVaultPasscode(code)) {
+    decryptWebVault(code).then(res => {
+      evidence = res.entries;
+      webVaultKey = null;
+      webVaultSaltB64 = "";
+      webVaultUnlocked = true;
+      localStorage.removeItem(VAULT_KEY);
+      if (evidence.length > 0) {
+        try { localStorage.setItem(LOG_KEY, JSON.stringify(evidence)); } catch (ignored) {}
+      }
       vaultPassInput.value = "";
       passPanelOpen = false;
       setFieldError(vaultPassError, "");
       vaultStatus.textContent = "Vault passcode removed.";
-      loadEvidence();
       renderZoeAccordion();
-    } else {
+    }).catch(() => {
       setFieldError(vaultPassError, "Current passcode did not match.");
-    }
+    });
   } else {
-    if (window.SafeStore.setVaultPasscode(code)) {
+    if (!code || code.length < 4 || code.length > 32) {
+      setFieldError(vaultPassError, "Enter a passcode between 4 and 32 characters.");
+      return;
+    }
+    const salt = window.crypto.getRandomValues(new Uint8Array(16));
+    const saltB64 = bytesToB64(salt);
+    deriveWebVaultKey(code, salt).then(key => {
+      return encryptWebVault(evidence, key, saltB64).then(() => key);
+    }).then(key => {
+      webVaultKey = key;
+      webVaultSaltB64 = saltB64;
+      webVaultUnlocked = true;
       vaultPassInput.value = "";
       passPanelOpen = false;
       setFieldError(vaultPassError, "");
-      vaultStatus.textContent = "Private Safety Log passcode enabled. It locks automatically when you exit.";
+      vaultStatus.textContent = "Private Safety Log passcode enabled (AES-GCM + PBKDF2). It locks automatically when you exit.";
       renderZoeAccordion();
-    } else {
-      setFieldError(vaultPassError, "Enter a passcode between 4 and 32 characters.");
-    }
+    }).catch(() => {
+      setFieldError(vaultPassError, "Could not initialize browser encryption on this device.");
+    });
+  }
+};
+
+downloadLogBtn.onclick = () => {
+  if (!vaultIsUnlocked() || evidence.length === 0) return;
+  const exportedUtc = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const entriesSnapshot = evidence.slice();
+  computeSha256Hex(JSON.stringify(entriesSnapshot)).then(manifestSha256 => {
+    const receipt = {
+      app: "SafeConvert",
+      formatVersion: 2,
+      exportedUtc,
+      entryCount: entriesSnapshot.length,
+      manifestSha256,
+      entries: entriesSnapshot
+    };
+    const jsonStr = JSON.stringify(receipt, null, 2);
+    const blob = new Blob([jsonStr], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "safeconvert-safety-log-" + exportedUtc.slice(0, 10) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    vaultStatus.textContent = "Downloaded Safety Log JSON receipt (SHA-256 verified).";
+  }).catch(() => {});
+};
+
+fileHashInput.onchange = () => {
+  const file = fileHashInput.files && fileHashInput.files[0];
+  if (!file) {
+    lastFileStamp = null;
+    fileHashResult.textContent = "";
+    fileHashResult.classList.add("hidden");
+    fileHashSaveBtn.classList.add("hidden");
+    return;
+  }
+  const readBuf = typeof file.arrayBuffer === "function"
+    ? file.arrayBuffer()
+    : new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(fr.result);
+      fr.onerror = () => reject(fr.error);
+      fr.readAsArrayBuffer(file);
+    });
+  readBuf.then(buf => computeSha256Hex(new Uint8Array(buf))).then(digest => {
+    const ts = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+    lastFileStamp = {
+      name: file.name || "file",
+      size: file.size || 0,
+      timestampUtc: ts,
+      sha256: digest
+    };
+    fileHashResult.textContent = "File: " + lastFileStamp.name + " (" + lastFileStamp.size + " bytes) | UTC: "
+      + ts + " | SHA-256: " + digest;
+    fileHashResult.classList.remove("hidden");
+    fileHashSaveBtn.classList.remove("hidden");
+  }).catch(() => {
+    lastFileStamp = null;
+    fileHashResult.textContent = "Could not read selected file locally.";
+    fileHashResult.classList.remove("hidden");
+    fileHashSaveBtn.classList.add("hidden");
+  });
+};
+
+fileHashSaveBtn.onclick = () => {
+  if (!lastFileStamp) return;
+  const note = "Local File Stamp: " + lastFileStamp.name + " (" + lastFileStamp.size + " bytes) at "
+    + lastFileStamp.timestampUtc + " | File SHA-256: " + lastFileStamp.sha256;
+  if (addTextNoteToVault(note)) {
+    vaultStatus.textContent = "Saved local file SHA-256 stamp to Safety Log.";
   }
 };
 

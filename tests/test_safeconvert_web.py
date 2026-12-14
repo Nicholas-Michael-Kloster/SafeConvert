@@ -10,9 +10,12 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import sync_playwright
 
-WEB_DIR = Path("/media/cowboy/research/safeconvert/web")
-ANDROID_ASSETS_DIR = Path("/media/cowboy/research/zoe-monorepo/mobile/android/app/src/main/assets/safeconvert")
-NUCLIDE_SAFECONVERT_DIR = Path("/media/cowboy/research/nuclide-research.com/safeconvert")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+WEB_DIR = REPO_ROOT / "web"
+ANDROID_ASSETS_DIR = REPO_ROOT / "android" / "app" / "src" / "main" / "assets" / "safeconvert"
+APPLE_ASSETS_DIR = REPO_ROOT / "apple" / "SafeConvert" / "Resources" / "safeconvert"
+ZOE_ANDROID_ASSETS_DIR = Path("/home/cowboy/research/Zoe/mobile/android/app/src/main/assets/safeconvert")
+ZOE_SHARED_ASSETS_DIR = Path("/home/cowboy/research/Zoe/mobile/shared/safeconvert")
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -79,7 +82,11 @@ def _attach_guards(page, allowed_origin=None):
 
 def test_asset_parity_and_static_hygiene():
     expected_files = ["icon-192.png", "icon-512.png", "index.html", "manifest.json", "sw.js"]
-    for directory in (WEB_DIR, ANDROID_ASSETS_DIR, NUCLIDE_SAFECONVERT_DIR):
+    dirs = [WEB_DIR, ANDROID_ASSETS_DIR, APPLE_ASSETS_DIR]
+    for opt_dir in (ZOE_ANDROID_ASSETS_DIR, ZOE_SHARED_ASSETS_DIR):
+        if opt_dir.is_dir():
+            dirs.append(opt_dir)
+    for directory in dirs:
         assert directory.is_dir(), f"Missing directory: {directory}"
         present = sorted(p.name for p in directory.iterdir())
         assert present == expected_files, f"File mismatch in {directory}: {present}"
@@ -87,7 +94,7 @@ def test_asset_parity_and_static_hygiene():
     for fname in expected_files:
         digests = {
             str(d): hashlib.sha256((d / fname).read_bytes()).hexdigest()
-            for d in (WEB_DIR, ANDROID_ASSETS_DIR, NUCLIDE_SAFECONVERT_DIR)
+            for d in dirs
         }
         assert len(set(digests.values())) == 1, f"Parity mismatch for {fname}: {digests}"
 

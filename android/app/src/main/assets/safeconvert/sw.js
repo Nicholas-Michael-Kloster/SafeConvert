@@ -1,4 +1,4 @@
-var CACHE = "safeconvert-v1";
+var CACHE = "safeconvert-v2";
 var URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function(event) {
@@ -25,5 +25,11 @@ self.addEventListener("fetch", function(event) {
     event.respondWith(new Response("External requests blocked", {status: 403}));
     return;
   }
-  event.respondWith(caches.match(event.request).then(function(response) { return response || fetch(event.request); }));
+  if (event.request.method !== "GET") {
+    event.respondWith(new Response("Method not allowed", {status: 405}));
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(function(response) {
+    return response || fetch(event.request);
+  }));
 });
